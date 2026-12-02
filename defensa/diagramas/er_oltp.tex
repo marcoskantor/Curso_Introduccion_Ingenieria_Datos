@@ -1,6 +1,6 @@
 % Modelo entidad-relación de la base transaccional spine_oltp.db (sql/oltp.sql).
-% Compilar con XeLaTeX: genera er_oltp.pdf (defensa); diagramas.py lo copia a defensa/fig y lo exporta a PNG.
-\documentclass[border=6pt]{standalone}
+% Compilar con XeLaTeX: genera er_oltp.pdf (defensa); exportar.py lo copia a defensa/fig y lo exporta a PNG.
+\documentclass[border=4pt]{standalone}
 \usepackage{fontspec}
 \usepackage[sfdefault]{FiraSans}
 \usepackage{tikz}
@@ -9,40 +9,42 @@
 
 \begin{document}
 \begin{tikzpicture}
-  % ------------------------------------------------------------------ entidades
-  \entidad[2.9cm]{dataset}{(0,3.35)}{%
-    \pk{dataset\_id}\\nombre\\fuente\\version\\licencia\\sha256\\geometria}
-  \entidad[2.9cm]{diagnostico}{(0,0.1)}{\pk{diagnostico\_id}\\nombre}
-  \entidad[3.75cm]{imagen}{(6.0,1.75)}{%
-    \pk{imagen\_id}\\\fk{dataset\_id}\\\fkn{diagnostico\_id}\\archivo\\split\\ancho\_px, alto\_px\\anotada\\%
-    \nulo{sexo}, \nulo{edad}\\\nulo{nivel\_listesis}\\\nulo{formato}, \nulo{canales}\\\nulo{profundidad\_bits}, \nulo{tamano\_kb}\\%
-    vista, \nulo{orientacion}}
-  \entidad[3.1cm]{anotacion}{(12.1,1.75)}{%
+  % ------------------------------------------------------------------ entidades (esquina superior izquierda)
+  \entidad[2.2cm]{dataset}{(0,0)}{%
+    \pk{dataset\_id}\\nombre, fuente\\version, licencia\\sha256, geometria}
+  \entidad[2.2cm]{diagnostico}{(0,-2.35)}{\pk{diagnostico\_id}\\nombre}
+  \entidad[3.3cm]{imagen}{(4.0,0)}{%
+    \pk{imagen\_id}\\\fk{dataset\_id}\\\fkn{diagnostico\_id}\\archivo, split\\ancho\_px, alto\_px\\anotada\\%
+    \nulo{sexo}, \nulo{edad}, \nulo{nivel\_listesis}\\\nulo{formato}, \nulo{canales}\\%
+    \nulo{profundidad\_bits}, \nulo{tamano\_kb}\\vista, \nulo{orientacion}}
+  \entidad[2.3cm]{anotacion}{(9.1,-0.25)}{%
     \pkfk{imagen\_id}\\\pkfk{vertebra\_id}\\\nulo{es\_atipico}\\orden\_coherente\\\nulo{motivo\_atipico}}
-  \entidad[2.9cm]{vertice}{(18.0,1.75)}{\pkfk{imagen\_id}\\\pkfk{vertebra\_id}\\\pk{orden}\\x\_px\\y\_px}
-  \entidad[3.1cm]{vertebra}{(12.1,-2.9)}{\pk{vertebra\_id}\\codigo\\orden\_craneocaudal\\\fk{region\_id}}
-  \entidad[2.6cm]{region}{(6.0,-2.9)}{\pk{region\_id}\\nombre}
+  \entidad[2.1cm]{vertice}{(12.95,-0.25)}{\pkfk{imagen\_id}\\\pkfk{vertebra\_id}\\\pk{orden}\\x\_px, y\_px}
+  \entidad[2.3cm]{vertebra}{(9.1,-3.15)}{\pk{vertebra\_id}\\codigo\\orden\_craneocaudal\\\fk{region\_id}}
+  \entidad[2.1cm]{region}{(13.2,-3.35)}{\pk{region\_id}\\nombre}
 
   % ------------------------------------------------------------------ relaciones 1:N y llave que la implementa
-  \relacion{dataset.east}{dataset.east -| imagen.west}{contiene}{imagen.dataset\_id}
-  \relacion{diagnostico.east}{diagnostico.east -| imagen.west}{clasifica}{imagen.diagnostico\_id}
-  \relacion{imagen.east}{anotacion.west}{tiene}{anotacion.imagen\_id}
-  \relacion{anotacion.east}{vertice.west}{se dibuja con}{\shortstack{vertice.(imagen\_id,\\vertebra\_id)}}
-  \relacion{region.east}{vertebra.west}{agrupa}{vertebra.region\_id}
+  \relacion{dataset.east}{dataset.east -| imagen.west}{contiene}{imagen.\\dataset\_id}
+  \relacion{diagnostico.east}{diagnostico.east -| imagen.west}{clasifica}{imagen.\\diagnostico\_id}
+  \relacion{imagen.east |- anotacion.west}{anotacion.west}{tiene}{anotacion.\\imagen\_id}
+  \relacion{anotacion.east}{vertice.west}{se dibuja\\con}{(imagen\_id,\\vertebra\_id)}
+  \draw[linea] (region.west) -- (region.west -| vertebra.east)
+    node[pos=0, above left=0pt and 1pt, card] {1} node[pos=1, above right=0pt and 1pt, card] {N}
+    node[midway, above=2pt, verbo] {agrupa} node[midway, below=1pt, verbo] {\llave{vertebra.\\region\_id}};
   \draw[linea] (vertebra.north) -- (anotacion.south)
-      node[pos=0.12, right, card] {1} node[pos=0.86, right, card] {N}
-      node[midway, right=3pt, verbo, align=left] {identifica\\[1pt]\llave{anotacion.vertebra\_id}};
+      node[pos=0, above right=0pt and 1pt, card] {1} node[pos=1, below right=0pt and 1pt, card] {N}
+      node[midway, right=4pt, verbo, align=left] {identifica \llave{anotacion.vertebra\_id}};
 
   % ------------------------------------------------------------------ N:M imagen–vértebra
-  \draw[nm] ([xshift=0.4cm]imagen.south) .. controls +(0,-1.3) and +(-2.6,0) .. ([yshift=0.6cm]vertebra.west);
-  \node[nmtexto, align=center, anchor=north] at (3.55,-0.95) {imagen N\,:\,M vertebra};
-  \node[font=\tiny, text=alerta, align=center, anchor=north] at (3.55,-1.3)
-      {una imagen tiene hasta 5 vértebras y cada vértebra\\aparece en muchas imágenes: se resuelve\\con la entidad asociativa \textbf{anotacion}};
+  \draw[nm] ([xshift=-0.5cm]imagen.south east) .. controls +(0,-0.8) and +(-0.9,0) .. ([yshift=-0.3cm]vertebra.west);
+  \node[anchor=north, align=center, inner sep=1pt] at ([xshift=-0.3cm,yshift=-0.12cm]imagen.south)
+    {\textcolor{alerta}{\scriptsize\textbf{imagen N\,:\,M vertebra}}\\
+     {\chica\color{alerta}se resuelve con la entidad asociativa \textbf{anotacion}}};
 
-  % ------------------------------------------------------------------ leyenda
-  \node[anchor=north west, font=\scriptsize, text=tinta, align=left] at (-1.55,-4.3) {%
-    \textbf{PK} clave primaria · \textbf{FK} clave foránea · \textbf{PK·FK} parte de una clave compuesta que además referencia otra tabla ·
-    \textbf{1}\,—\,\textbf{N} cardinalidad · \textit{verbo}: la relación; debajo, la columna que la implementa ·
-    \textcolor{gris}{\textit{en gris}}: admite NULL};
+  % ------------------------------------------------------------------ leyenda (cómo leerlo)
+  \node[anchor=north west, font=\scriptsize, text=tinta, align=left, inner sep=0pt] at (0,-5.35) {%
+    \textbf{PK} clave primaria · \textbf{FK} clave foránea · \textbf{PK·FK} parte de una clave compuesta que referencia otra tabla ·
+    \textcolor{gris}{\textit{en gris}}: admite NULL\\
+    \textbf{\color{itba}1}\,—\,\textbf{\color{itba}N} cardinalidad · sobre la línea, la relación; \textbf{debajo, la llave}: la columna FK que la implementa};
 \end{tikzpicture}
 \end{document}

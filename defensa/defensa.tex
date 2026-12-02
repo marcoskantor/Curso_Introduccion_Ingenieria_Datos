@@ -2,6 +2,10 @@
 % Proyecto Final — Defensa académica
 % Introducción a la Ingeniería de Datos (DIA.04) — ITBA
 % Compilar con XeLaTeX (Overleaf: Menú → Compiler → XeLaTeX) o con tectonic
+%
+% Gráficos: defensa/figuras.py los dibuja al tamaño exacto en que se proyectan y aquí se incluyen SIN
+% escalar (\includegraphics sin width): la letra del gráfico mide lo mismo que la de la diapositiva.
+% Debajo de cada gráfico, una línea «Cómo leerlo» (\pie) explica qué es cada marca.
 % =====================================================================
 \documentclass[aspectratio=169,10pt]{beamer}
 
@@ -25,6 +29,7 @@
 
 % ------------------------------------------------------------- tema
 \usetheme{default}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}   % el texto alineado con el título: 14,8 cm útiles
 \setbeamertemplate{navigation symbols}{}
 \setbeamercolor{normal text}{fg=tinta,bg=white}
 \setbeamercolor{structure}{fg=itba}
@@ -69,42 +74,12 @@
 }
 
 \newcommand{\dato}[2]{\begin{minipage}[t]{2.6cm}\centering{\Huge\bfseries\color{itba}#1}\\[0.6ex]{\footnotesize\color{gris}#2}\end{minipage}}
-% Separador de sección con indicador de ubicación (Fundamentos de storytelling, parte 2: «Ubicación»):
-% la etapa actual en blanco y negrita, las demás en azul claro. \separador[n]{Título}; n = 0 no resalta ninguna.
-\newcommand{\etapas}{Tablero,ETL,Calidad,OpenCV,BD transacc.,Almacén,Veredicto}
-\newcommand{\separador}[2][0]{%
-  {\setbeamertemplate{footline}{}
-  \begin{frame}[plain]
-    \begin{tikzpicture}[remember picture, overlay]
-      \fill[itba] (current page.south west) rectangle (current page.north east);
-      \node[anchor=west, text=white, font=\Huge\bfseries, text width=12cm] at ([xshift=1.2cm]current page.west) {#2};
-      \fill[white] ([xshift=1.2cm,yshift=-0.9cm]current page.west) rectangle ++(2.2cm,0.08cm);
-      \foreach \e [count=\i] in \etapas {%
-        \ifnum\i=#1\relax
-          \node[anchor=south west, text=white, font=\scriptsize\bfseries, inner sep=0pt]
-            at ([xshift=1.2cm+(\i-1)*2.05cm, yshift=0.9cm]current page.south west) {\i.\,\e};
-          \fill[white] ([xshift=1.2cm+(\i-1)*2.05cm, yshift=0.7cm]current page.south west) rectangle ++(1.8cm,0.06cm);
-        \else
-          \node[anchor=south west, text=itbaclaro, font=\scriptsize, inner sep=0pt]
-            at ([xshift=1.2cm+(\i-1)*2.05cm, yshift=0.9cm]current page.south west) {\i.\,\e};
-        \fi
-      }
-    \end{tikzpicture}
-  \end{frame}}}
+% Ayuda memoria al pie de cada gráfico: qué es cada punto, línea o color (una o dos líneas, letra chica).
+\newcommand{\pie}[1]{\par\vfill\noindent\colorbox{itbafondo}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \footnotesize\textbf{\color{itba}Cómo leerlo:} #1}}\par\vspace{0.4ex}}
+% Cifra destacada al costado de un gráfico.
+\newcommand{\cifra}[3][itba]{{\fontsize{26}{28}\selectfont\bfseries\color{#1}#2}\\[0.2ex]{\footnotesize\color{tinta}#3}\par\medskip}
 
-% ER / almacén
-\tikzset{
-  tabla/.style={rectangle split, rectangle split parts=2, draw=itba, line width=0.7pt, rounded corners=2pt,
-                rectangle split part fill={itba,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
-  tabla/.default=2.9cm,
-  hechos/.style={tabla=#1, rectangle split part fill={alerta,white}, draw=alerta},
-  rel/.style={-{Latex[length=1.6mm]}, draw=gris, line width=0.7pt},
-}
-\newcommand{\tab}[4][2.9cm]{\node[tabla=#1] (#2) at #3 {\textcolor{white}{\textbf{#2}}\nodepart{two}#4};}
-
-
-\newcommand{\leer}[1]{\begin{block}{Cómo leerlo}\footnotesize #1\end{block}}
-\newcommand{\dice}[1]{\setbeamercolor{block title}{fg=white,bg=alerta}\setbeamercolor{block body}{fg=tinta,bg=alerta!8}\begin{block}{Qué nos dice}\footnotesize #1\end{block}}
 \title{¿Alcanzan los datos públicos de radiografías lumbares para entrenar el detector de vértebras de un CDSS de inestabilidad espinal?}
 \author{Marcos Kantor}
 \date{Proyecto Final — Defensa académica}
@@ -112,7 +87,7 @@
 \begin{document}
 
 
-% ===================================================================== exposición (18 diapositivas + cierre)
+% ===================================================================== exposición (20 diapositivas + cierre)
 
 {\setbeamertemplate{footline}{}
 \begin{frame}[plain]
@@ -150,13 +125,13 @@
 \end{frame}
 
 \begin{frame}{La pregunta}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.4\textwidth}
       \small
       El \textbf{SINS} (\emph{Spinal Instability Neoplastic Score}) se evalúa \textbf{vértebra por vértebra}: localización, alineación, colapso, compromiso posterior.\\[1ex]
       La primera etapa de un CDSS que lo asista es \textbf{encontrar y delimitar cada vértebra}.\\[1.5ex]
       \begin{block}{Pregunta de investigación}
-        \footnotesize ¿El dataset público \emph{Lumbar Spine} tiene la cobertura, el balance, la calidad geométrica y la coherencia anatómica necesarias para entrenar el detector L1–L5?
+        \footnotesize ¿Los datos públicos de radiografías lumbares tienen la cobertura, el balance, la calidad geométrica y la coherencia anatómica necesarias para entrenar el detector L1–L5?
       \end{block}
     \end{column}
     \begin{column}{0.56\textwidth}
@@ -180,7 +155,7 @@
 
 \newcommand{\datoc}[2]{\begin{minipage}[t]{2.15cm}\centering{\LARGE\bfseries\color{itba}#1}\\[0.3ex]{\scriptsize\color{gris}#2}\end{minipage}}
 \begin{frame}{Dos fuentes: Lumbar Spine da la forma, NHANES el volumen}{Roboflow Universe · licencia CC BY 4.0 · la segunda entra como nueva fila en \texttt{dataset}}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.2\textwidth}
       \centering\includegraphics[height=5.2cm]{fig/radiografia.pdf}
     \end{column}
@@ -198,54 +173,68 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{El tablero responde primero: con dos fuentes, alcanza}{Streamlit · lee sólo del almacén \texttt{spine\_dw.db} · en Colab se abre al final del notebook}
-  \centering\includegraphics[width=0.74\linewidth]{fig/tablero_principal.png}\\[0.4ex]
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \leer{Arriba, la pregunta. Debajo, cinco indicadores, un \textbf{veredicto en color} (rojo = no alcanza, amarillo = ajuste fino, verde = apto) y la tabla por fuente.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \dice{Con las dos fuentes hay \textbf{4.438 imágenes completas}: apto. Si se deja sólo Lumbar Spine (filtro «Fuente»), vuelve el rojo: 33 no alcanzan. El mínimo (200) es un supuesto ajustable.}
-    \end{column}
-  \end{columns}
+\begin{frame}[t]{El tablero responde primero: con dos fuentes, alcanza}{Streamlit · lee sólo del almacén \texttt{spine\_dw.db} · en Colab se abre al final del notebook}
+  \centering\includegraphics[width=\linewidth]{fig/tablero_principal.png}
+  \pie{arriba, la pregunta; debajo, cinco indicadores y el \textbf{veredicto en color} (verde = apto, rojo = no alcanza); abajo, la tabla por fuente. A la izquierda, los filtros: dejando sólo Lumbar Spine, vuelve el rojo.}
 \end{frame}
 
-
-\begin{frame}{P1 y P2 · Cobertura y calidad geométrica}{Tablero · 33 completas en Lumbar Spine; 5 de 169 contornos atípicos}
-  \begin{columns}[T]
-    \begin{column}{0.22\textwidth}
-      \centering\includegraphics[height=3.3cm]{fig/tab_cobertura.pdf}\\[-0.3ex]
-      {\scriptsize P1 · cada fila, una radiografía}
+\begin{frame}[t]{P1 · Lumbar Spine sola no alcanza; sumando NHANES, sí}{Tablero · ¿cuántas imágenes tienen L1–L5 completas?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{4.6cm}
+      \includegraphics{fig/tab_cobertura.pdf}
     \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_fuentes.pdf}\\[-0.3ex]
-      {\scriptsize P1 · completas por fuente}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_calidad.pdf}\\[-0.3ex]
-      {\scriptsize P2 · cada punto, una vértebra (rojo = atípica)}
+    \begin{column}{9.9cm}
+      \includegraphics{fig/tab_fuentes.pdf}\\[2ex]
+      \hspace*{1.5cm}\begin{minipage}{7.5cm}
+        \cifra{4.438}{imágenes completas sumando las dos fuentes: superan el mínimo supuesto de 200}
+      \end{minipage}
     \end{column}
   \end{columns}
-  \dice{\textbf{P1:} Lumbar Spine 33 completas y 16 sin anotar; NHANES \textbf{4.405}; sumadas superan el mínimo. \textbf{P2:} sólo \textbf{5 de 169} contornos atípicos, todos L3: no se borran, se listan con su motivo para \textbf{revisarlos a mano}.}
+  \pie{izquierda, \textbf{cada fila es una radiografía} de Lumbar Spine y cada columna una vértebra (azul = anotada, rojo = atípica, gris = falta). Derecha, completas por fuente; la línea punteada es el mínimo.}
 \end{frame}
 
-
-\begin{frame}{P3 y P5 · Anatomía coherente y curva medible}{Tablero · coherencia anatómica y alineación}
-  \begin{columns}[T]
-    \begin{column}{0.27\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_orden.pdf}\\[-0.3ex]
-      {\scriptsize P3 · cada línea, una radiografía (L1 $\rightarrow$ L5)}
+\begin{frame}[t]{P2 · Sólo 5 de 169 contornos son atípicos, todos L3}{Tablero · ¿hay anotaciones mal dibujadas?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{12.5cm}
+      \includegraphics{fig/tab_calidad.pdf}
     \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_orientacion.pdf}\\[-0.3ex]
-      {\scriptsize P3 · orientación de las radiografías}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_cobb.pdf}\\[-0.3ex]
-      {\scriptsize P5 · Cobb aproximado por radiografía}
+    \begin{column}{2.2cm}
+      \vspace{0.6cm}
+      \cifra[alerta]{5}{de 169 (3\,\%), todas L3}
+      {\footnotesize No se borran: se listan con su motivo para \textbf{revisarlas a mano}.}
     \end{column}
   \end{columns}
-  \dice{\textbf{P3:} Lumbar Spine 0 errores; NHANES \textbf{477 giradas o invertidas} (11\,\%) y sólo 26 cajas mal etiquetadas. \textbf{P5:} Cobb mediano \textbf{36° en escoliosis vs. 7° en normales} (Mann--Whitney $p<0{,}001$); en listesis, L4--L5 es el nivel más desplazado, sin significancia ($n=8$).}
+  \pie{\textbf{cada punto es una vértebra anotada}. Su altura compara su área con la de las otras vértebras de la misma radiografía (1 = igual). En rojo, las 5 que marcó el control estadístico.}
+\end{frame}
+
+\begin{frame}[t]{P3 · La anatomía se respeta; el problema es la orientación}{Tablero · ¿las anotaciones respetan el orden L1 → L5?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{5.8cm}
+      \includegraphics{fig/tab_orden.pdf}
+    \end{column}
+    \begin{column}{8.7cm}
+      {\footnotesize\color{gris}NHANES: orientación de las 4.436 radiografías}\\[0.3ex]
+      \includegraphics{fig/tab_orientacion.pdf}\\[1.5ex]
+      \begin{minipage}{8.4cm}\footnotesize
+        Lumbar Spine: \textbf{0 errores de orden}. En NHANES sólo \textbf{26 cajas} (13 imágenes) están realmente fuera de orden: el problema es que \textbf{\color{alerta}477 radiografías vienen giradas o invertidas}.
+      \end{minipage}
+    \end{column}
+  \end{columns}
+  \pie{izquierda (Lumbar Spine), \textbf{cada línea es una radiografía}: si las etiquetas están bien, baja de L1 a L5. Derecha (NHANES), cómo vienen las radiografías; en rojo, las que hay que enderezar.}
+\end{frame}
+
+\begin{frame}[t]{P5 · El contorno mide la curva: escoliosis 36°, normales 7°}{Tablero · ¿la inclinación de las vértebras distingue las patologías?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{10.5cm}
+      \includegraphics{fig/tab_cobb.pdf}
+    \end{column}
+    \begin{column}{4.0cm}
+      \vspace{0.4cm}
+      \cifra{36° vs. 7°}{escoliosis frente a normales (Mann--Whitney, $p<0{,}001$)}
+      {\footnotesize Las listesis son \textbf{de perfil}: miden la lordosis, no se comparan con las de frente.}
+    \end{column}
+  \end{columns}
+  \pie{\textbf{cada punto es una radiografía}. Cobb aproximado = inclinación de la vértebra más inclinada menos la de la menos inclinada (columna recta $\approx$ 0°). La caja es el 50\,\% central; la raya, la mediana.}
 \end{frame}
 
 \begin{frame}{De dos zips públicos a un tablero, sin credenciales}{Pipeline de extracción, transformación y carga}
@@ -278,11 +267,11 @@
 
 
 \begin{frame}{Nulos: estructurales o perdidos, y una decisión para cada uno}{Un nulo es un dato no procesable; un 0 no es un nulo}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.58\textwidth}
       \scriptsize
       \renewcommand{\arraystretch}{1.12}
-      \begin{tabularx}{\linewidth}{@{}Xp{1.75cm}p{2.55cm}@{}}
+      \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.55cm}@{}}
         \toprule
         Atributo (casos) & Tipo & Decisión \\ \midrule
         Coordenadas o clase (0) & perdido, no procesable & \textbf{descarte} \\
@@ -310,55 +299,35 @@
 \end{frame}
 
 
-\begin{frame}{Atípicos: la variable equivocada inventa 49}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/encuadre.pdf}\\[0.4ex]
+\begin{frame}[t]{Atípicos: la variable equivocada inventa 49}{Antes de buscar atípicos, elegir con qué se compara cada vértebra}
+  \includegraphics{fig/encuadre.pdf}\\[0.6ex]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
       \footnotesize
-      \raggedright
-      \textbf{Primer intento:} área / área de la imagen marcó \textcolor{alerta}{\textbf{49 de 169}}: era el \emph{encuadre} (recorte lumbar vs. columna completa).\\[0.4ex]
-      \textbf{Decisión:} normalizar \textbf{dentro de cada imagen} (área / mediana de sus vecinas) $\Rightarrow$ \textbf{5 de 169}.
+      \textbf{Primer intento:} área / área de la imagen marcó \textcolor{alerta}{\textbf{49 de 169}}: era el \emph{encuadre} (recorte lumbar vs. columna completa). \textbf{Decisión:} comparar cada vértebra \textbf{con sus vecinas} $\Rightarrow$ \textbf{5 de 169}.
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/atipicos.pdf}\\[0.4ex]
+    \begin{column}{0.49\textwidth}
       \footnotesize
-      \begin{enumerate}\setlength{\itemsep}{0.3ex}
-        \item \textbf{Shapiro--Wilk:} 10 de 15 combinaciones \textbf{no} son normales $\Rightarrow$ el corte $|z|>3$ no tiene sustento.
-        \item \textbf{Tukey} $Q_3+2\cdot\mathrm{RIC}$ y \textbf{Mahalanobis robusta} (mediana y MAD; $\chi^2_{0{,}999}(3)=16{,}27$).
-        \item Los 5 son L3: 4 por \textbf{relleno bajo} y 1 por \textbf{área alta}. Se marcan, no se descartan.
-      \end{enumerate}
+      \textbf{Shapiro--Wilk:} 10 de 15 combinaciones \textbf{no} son normales $\Rightarrow$ el corte $|z|>3$ no tiene sustento: \textbf{Tukey} $Q_3+2\cdot\mathrm{RIC}$ y \textbf{Mahalanobis robusta}. Los 5 son L3: \textbf{se marcan, no se descartan}.
     \end{column}
   \end{columns}
+  \pie{cada caja resume las $\approx$\,34 vértebras de un nivel (raya blanca = mediana). Izquierda: la medida cambia con el encuadre de la foto. Derecha: comparadas con sus vecinas, todas quedan cerca de 1.}
 \end{frame}
 
 
-\begin{frame}{Anatomía coherente; los «errores» de NHANES eran giros}{Lumbar Spine (169 polígonos) y NHANES (22.185 cajas)}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/anatomia.pdf}\\[0.4ex]
-      \footnotesize\raggedright
-      \textbf{Orden craneocaudal:} el centroide vertical debe crecer de L1 a L5; detecta etiquetas intercambiadas. Lumbar Spine: \textbf{0 violaciones}. El alto relativo crece de 0{,}96 (L1) a 1{,}05 (L5): anotaciones \textbf{anatómicamente plausibles}.
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \footnotesize
-      \textbf{\color{itba}NHANES, mismas reglas a escala}
-      \begin{itemize}\setlength{\itemsep}{0.4ex}
-        \item 36 imágenes con una vértebra duplicada: se conserva la caja más cercana a la posición típica.
-        \item Primer control de orden: \textcolor{alerta}{\textbf{1.709 cajas}}. No eran errores: eran radiografías \textbf{giradas 90° o invertidas}.
-        \item Rediseño: se detecta la \textbf{orientación} y se exige orden monótono a lo largo del eje. Resultado: \textbf{26 cajas en 13 imágenes}.
-      \end{itemize}
-      \begin{block}{Para el detector}
-        \footnotesize 11\,\% de NHANES girada o invertida: \textbf{normalizar la orientación} antes de entrenar.
-      \end{block}
-    \end{column}
-  \end{columns}
+\begin{frame}[t]{Anatomía coherente; los «errores» de NHANES eran giros}{Lumbar Spine (169 polígonos) y NHANES (22.185 cajas)}
+  \includegraphics{fig/anatomia.pdf}\\[0.5ex]
+  \footnotesize
+  \textbf{Lumbar Spine: 0 violaciones} del orden craneocaudal, y el alto relativo crece de 0{,}96 (L1) a 1{,}05 (L5): anotaciones \textbf{anatómicamente plausibles}.
+  \textbf{\color{itba}NHANES, mismas reglas:} el primer control marcó \textcolor{alerta}{\textbf{1.709 cajas}}; no eran errores, eran radiografías \textbf{giradas 90° o invertidas}. Detectando primero la orientación, quedan \textbf{26 cajas en 13 imágenes}. \textbf{Para el detector:} normalizar la orientación (11\,\%) antes de entrenar.
+  \pie{izquierda, cada línea gris es una radiografía y la azul, la mediana: tiene que bajar de L1 a L5. Derecha, el alto de cada vértebra dividido por el de su imagen; la banda es el 50\,\% central.}
 \end{frame}
 
-\begin{frame}{La inclinación de cada vértebra sale de su contorno}{Recomendación del docente: \texttt{cv2.moments} (tutorial de momentos de OpenCV)}
-  \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
+\begin{frame}[t]{La inclinación de cada vértebra sale de su contorno}{Recomendación del docente: \texttt{cv2.moments} (tutorial de momentos de OpenCV)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
       \footnotesize
-      \renewcommand{\arraystretch}{1.25}
+      \renewcommand{\arraystretch}{1.12}
       \begin{tabular}{@{}ll@{}}
         \toprule
         Descriptor & Cálculo \\ \midrule
@@ -369,46 +338,37 @@
         Circularidad & $4\pi A / P^2$ (\texttt{arcLength}) \\
         Solidez & $A / A_{\text{casco}}$ (\texttt{convexHull}) \\
         Hu 1, Hu 2 & \texttt{HuMoments}, escala log \\ \bottomrule
-      \end{tabular}\\[1ex]
-      \small
-      \textbf{Validación:} $m_{00}$ coincide con el área por fórmula de Gauss (diferencia máxima $1{,}6\times10^{-6}$).\\[0.6ex]
-      \textbf{Cobb aproximado} = máx $-$ mín de la inclinación de L1–L5 en la imagen, la lógica del ángulo de Cobb.
+      \end{tabular}\\[0.8ex]
+      \textbf{Validación:} $m_{00}$ = área por fórmula de Gauss (diferencia máx. $1{,}6\times10^{-6}$).\\[0.4ex]
+      \textbf{Cobb aproximado} = máx $-$ mín de la inclinación de L1–L5 en la imagen.
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering\includegraphics[height=5.6cm]{fig/momentos.pdf}\\
-      {\scriptsize En naranja, el eje principal de cada vértebra.}
+    \begin{column}{6.4cm}
+      \includegraphics{fig/momentos.pdf}
     \end{column}
   \end{columns}
+  \pie{en celeste, el contorno anotado; en naranja, el eje principal que da \texttt{cv2.moments}. Ejes paralelos = columna recta; cuanto más se abren, mayor el Cobb.}
 \end{frame}
 
 
-\begin{frame}{Exploratorio: la forma no da el nivel, sí la vista}{Herramientas del TP3 sobre 12 descriptores estandarizados · 169 vértebras de Lumbar Spine}
-  \begin{columns}[T]
-    \begin{column}{0.54\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/eda_acp.pdf}\\[0.3ex]
-      \footnotesize\raggedright
-      \textbf{4 componentes} explican el 80\,\%: CP1 = \textbf{alargamiento}, CP2 = relleno frente a inclinación. Por vértebra los puntos \textbf{se mezclan} (el nivel lo da la posición, P3); la \textcolor{alerta}{\textbf{espondilolistesis}} se separa sobre CP1.
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/eda_perfiles.pdf}\\[0.3ex]
-      \footnotesize\raggedright
-      Excentricidad, circularidad, Hu1 y Hu2 tienen $|\rho|=1$: \textbf{alcanza con una}. La \textbf{listesis} es el perfil más lejano a la columna normal (3,84), por la \textbf{vista de perfil}.
-    \end{column}
-  \end{columns}
+\begin{frame}[t]{Exploratorio: la forma no da el nivel, sí la vista}{Herramientas del TP3 sobre 12 descriptores estandarizados · 169 vértebras de Lumbar Spine}
+  \includegraphics{fig/eda_acp.pdf}\\[0.6ex]
+  \footnotesize
+  \textbf{4 componentes} explican el 80\,\%. Por vértebra los puntos \textbf{se mezclan}: el nivel lo da la posición (P3), no la forma. La \textcolor{alerta}{\textbf{espondilolistesis}} se separa sobre CP1 por la \textbf{vista de perfil}.
+  \pie{\textbf{cada punto es una vértebra}, ubicada según su forma: los 12 descriptores resumidos en 2 ejes (ACP). Puntos cercanos = formas parecidas. Mismos puntos en los dos paneles; cambia sólo el color.}
 \end{frame}
 
 \begin{frame}{Modelo entidad-relación: atributos, llaves y cardinalidades}{Base transaccional (SQLite, 3FN) · debajo de cada relación, la columna que la implementa}
   \centering
-  \includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{fig/er_oltp.pdf}\\[0.4ex]
-  {\scriptsize \texttt{imagen} \textbf{N:M} \texttt{vertebra} $\Rightarrow$ entidad asociativa \texttt{anotacion} (PK compuesta) · \texttt{geometria} en \texttt{dataset} (2FN).}
+  \includegraphics[width=\linewidth]{fig/er_oltp.pdf}
 \end{frame}
 
-\begin{frame}{Almacén: tres hechos que responden «¿cuántos … por …?»}{Cada «por» es una dimensión; cada «cuántos», una medida aditiva}
+\begin{frame}{Almacén: tres hechos que responden «¿cuántos … por …?»}
   \centering
-  \includegraphics[height=6.35cm]{fig/dw.pdf}
+  \vspace*{-0.2cm}
+  \includegraphics[width=\linewidth]{fig/dw.pdf}
 \end{frame}
 
-\begin{frame}{Cada pregunta: qué se cuenta y por qué dimensiones}
+\begin{frame}{Cada pregunta: qué se cuenta y por qué dimensiones}{Cada «por» es una dimensión; cada «cuántos», una medida aditiva}
   \footnotesize
   \renewcommand{\arraystretch}{1.12}
   \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}
@@ -425,7 +385,7 @@
 \end{frame}
 
 \begin{frame}{Veredicto: con NHANES alcanza, enderezando la orientación}
-  \begin{columns}[c]
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.55\textwidth}
       \begin{block}{Respuesta a la pregunta de investigación}
         \small \textbf{Lumbar Spine sola no alcanza} (33 completas, 16\,\% del mínimo). \textbf{Sumando NHANES sí}: 4.438 imágenes completas, con dos condiciones: \textbf{normalizar la orientación} y \textbf{sumar vistas de frente}, que hoy sólo aporta Lumbar Spine.
@@ -458,14 +418,14 @@
 \end{frame}
 
 \begin{frame}{Uso de inteligencia artificial}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{\color{itba}Declaración}\\[0.5ex]
       \scriptsize
       \begin{itemize}\setlength{\itemsep}{0.1ex}
         \item «Claude Opus 5.5» para «generar y revisar el código Python del cuaderno y de los módulos de \texttt{src/} (extracción, calidad, momentos de OpenCV, bases SQLite y tablero), redactar el borrador de las celdas Markdown y de esta presentación, y revisar los gráficos con criterios de storytelling».
         \item Única herramienta de IA, usada a través de Claude Code (Anthropic).
-        \item Prompts \textbf{guiados} (contexto, grano y pedido concreto) en lugar de pedidos vagos: ver la sección «Instrucciones de la IA» del cuaderno y el anexo B19.
+        \item Prompts \textbf{guiados} (contexto, grano y pedido concreto) en lugar de pedidos vagos: ver la sección «Instrucciones de la IA» del cuaderno y el anexo B14.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -508,18 +468,17 @@
   \begin{tabularx}{\linewidth}{@{}lX@{}}
     \toprule
     Anexo & Contenido \\ \midrule
-    B1--B3 & Recorrido; Lumbar Spine y NHANES en detalle \\
-    B4--B7 & Tablero: P1, P3, P2 y P4/P5 por separado \\
-    B8--B9 & Extracción reproducible y carga optimizada; duplicados e inválidos \\
-    B10--B13 & Atípicos (variable y criterio); anatomía; control de calidad de NHANES \\
-    B14--B16 & Formato de píxel; P5 completo; perfiles y redundancia \\
-    B17--B19 & Normalización (1FN/2FN/3FN); resultados P1--P5; prompts guiados de IA \\
+    B1--B4 & Recorrido; Lumbar Spine y NHANES en detalle; P4: cobertura por diagnóstico \\
+    B5--B6 & Extracción reproducible y carga optimizada; duplicados e inválidos \\
+    B7--B8 & Atípicos (Tukey y Mahalanobis robusta); control de calidad de NHANES \\
+    B9--B11 & Formato de píxel; P5 completo; perfiles y redundancia \\
+    B12--B14 & Normalización (1FN/2FN/3FN); resultados P1--P5; prompts guiados de IA \\
     A1--A5 & Código: parsing y área, Tukey/Mahalanobis, orden y duplicados, carga del almacén, momentos \\ \bottomrule
   \end{tabularx}
 \end{frame}
 
 \begin{frame}{B1 · Recorrido de la exposición}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{enumerate}\setlength{\itemsep}{0.9ex}
         \item Pregunta de investigación y dataset
@@ -549,7 +508,7 @@
 \end{frame}
 
 \begin{frame}{B2 · Lumbar Spine: pocos datos, con contornos y clínica}{rp-team, Roboflow Universe, versión 1, licencia CC BY 4.0}
-  \begin{columns}[c]
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.27\textwidth}
       \centering\includegraphics[height=5.5cm]{fig/radiografia.pdf}
     \end{column}
@@ -572,7 +531,7 @@
 \end{frame}
 
 \begin{frame}{B3 · NHANES multiplica el volumen, pero con cajas y de perfil}{Segunda fuente para responder P1, P3 y el veredicto}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.5\textwidth}
       \begin{center}
         \dato{4.436}{radiografías de perfil}\dato{22.185}{cajas L1–L5}
@@ -596,70 +555,25 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{B4 · P1 · Lumbar Spine sola no alcanza: 33 imágenes completas}{Tablero · ¿cuántas imágenes tienen L1–L5 completas?}
-  \begin{columns}[T]
-    \begin{column}{0.33\textwidth}
-      \centering\includegraphics[height=5.2cm]{fig/tab_cobertura.pdf}
+\begin{frame}[t]{B4 · P4 · Las 16 sin anotar son escoliosis o código «S»}{Tablero · ¿qué diagnósticos cubre Lumbar Spine?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{9.5cm}
+      \vspace{0.3cm}
+      \includegraphics{fig/tab_diagnostico.pdf}
     \end{column}
-    \begin{column}{0.41\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_fuentes.pdf}\\[-0.5ex]
-      {\scriptsize Imágenes completas por fuente}
-    \end{column}
-    \begin{column}{0.25\textwidth}
-      \leer{Izquierda (Lumbar Spine): \textbf{cada fila es una radiografía}; azul = anotada, rojo = atípica, gris = falta. Derecha: completas por fuente y el mínimo.}
-      \dice{Lumbar Spine: 33 completas y \textbf{16 sin anotar}. NHANES: \textbf{4.405}. Sumadas superan el mínimo.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B5 · P3 · La anatomía se respeta; el problema es la orientación}{Tablero · ¿las anotaciones respetan el orden L1→L5?}
-  \begin{columns}[T]
-    \begin{column}{0.37\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_orden.pdf}\\[-0.3ex]
-      {\scriptsize Posición de cada vértebra en su radiografía}
-    \end{column}
-    \begin{column}{0.37\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_orientacion.pdf}\\[-0.3ex]
-      {\scriptsize Orientación de las radiografías}
-    \end{column}
-    \begin{column}{0.24\textwidth}
-      \leer{Izquierda (Lumbar Spine): \textbf{cada línea es una radiografía}; debe bajar de L1 a L5. Derecha (NHANES): en rojo, las que hay que enderezar.}
-      \dice{Lumbar Spine: 0 errores. NHANES: \textbf{477 giradas o invertidas} (11\,\%) y sólo 26 cajas mal etiquetadas.}
+    \begin{column}{5.0cm}
+      \vspace{0.5cm}
+      \footnotesize
+      Normales (9) y listesis (8): todas completas.\\[0.6ex]
+      Escoliosis (17) y código «S» (16): ahí están las \textbf{16 sin anotar}, un faltante \textbf{no aleatorio}.\\[0.6ex]
+      Sexo y edad: mayoría de mujeres menores de 18 años (B13).
     \end{column}
   \end{columns}
+  \pie{cada barra es un diagnóstico y los números son imágenes: azul = completa (L1–L5), celeste = incompleta, rojo = sin anotar.}
 \end{frame}
 
-\begin{frame}{B6 · P2 · Sólo 5 de 169 contornos son atípicos}{Tablero · ¿hay anotaciones mal dibujadas?}
-  \begin{columns}[T]
-    \begin{column}{0.66\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_calidad.pdf}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \leer{\textbf{Cada punto es una vértebra anotada.} 1 = mismo tamaño que las otras vértebras de su radiografía. En rojo, las que el control estadístico marcó como atípicas.}
-      \dice{Sólo \textbf{5 de 169}, todas L3. No se borran: el tablero las lista con su motivo para \textbf{revisarlas a mano}.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B7 · P4 y P5 · Faltan escoliosis, pero el contorno mide la curva}{Tablero · ¿qué cubre el dataset y qué se puede medir?}
-  \begin{columns}[T]
-    \begin{column}{0.37\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_diagnostico.pdf}\\[-0.3ex]
-      {\scriptsize P4 · Imágenes por diagnóstico}
-    \end{column}
-    \begin{column}{0.37\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig/tab_cobb.pdf}\\[-0.3ex]
-      {\scriptsize P5 · Cobb aproximado por radiografía}
-    \end{column}
-    \begin{column}{0.24\textwidth}
-      \leer{Izquierda: azul = completa, rojo = sin anotar. Derecha: \textbf{cada punto es una radiografía}; cuanto más alto, más inclinadas entre sí están sus vértebras.}
-      \dice{Las sin anotar son escoliosis y «S». Escoliosis: \textbf{36°}; normales: \textbf{7°}. La curva se mide desde el contorno.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B8 · Extracción verificada; carga con 88\,\% menos memoria}
-  \begin{columns}[T]
+\begin{frame}{B5 · Extracción verificada; carga con 88\,\% menos memoria}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.5\textwidth}
       \textbf{\color{itba}Extracción sin credenciales}\\[0.6ex]
       \small
@@ -695,8 +609,8 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{B9 · Se descarta sólo lo imposible: 1 duplicado y 0 inválidos}{Duplicados e inválidos geométricos}
-  \begin{columns}[T]
+\begin{frame}{B6 · Se descarta sólo lo imposible: 1 duplicado y 0 inválidos}{Duplicados e inválidos geométricos}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.5\textwidth}
       \textbf{\color{itba}Duplicados}\\[0.5ex]
       \small
@@ -726,27 +640,9 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{B10 · Atípicos (1): la variable equivocada inventa 49 atípicos}{El área relativa a la imagen depende del encuadre; la relativa a sus vecinas, no}
-  \centering
-  \includegraphics[height=3.9cm]{fig/encuadre.pdf}\\[0.4ex]
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Primer intento:} área / área de la imagen.\\
-      Marcó \textcolor{alerta}{\textbf{49 de 169}} anotaciones: \emph{imágenes enteras}, porque una es un recorte lumbar y otra una columna completa.
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Decisión:} normalizar \textbf{dentro de cada imagen}:\\
-      \texttt{area\_norm} = área / mediana del área de sus vecinas.\\
-      Atípicos: \textbf{\color{itba}5 de 169} — una vértebra es rara si no se parece a sus vecinas.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B11 · Atípicos (2): sin normalidad, Tukey y Mahalanobis robusta}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
+\begin{frame}[t]{B7 · Atípicos: sin normalidad, Tukey y Mahalanobis robusta}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
       \small
       Variables por vértebra: \texttt{area\_norm}, \texttt{aspecto} (ancho/alto), \texttt{relleno} (área del polígono / área de la caja).
       \begin{enumerate}\setlength{\itemsep}{0.6ex}
@@ -756,31 +652,16 @@
       \end{enumerate}
       \textbf{Decisión:} se \textbf{marcan} con su motivo; no se descartan.
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \includegraphics[width=\linewidth]{fig/atipicos.pdf}\\[0.5ex]
+    \begin{column}{7.0cm}
+      \includegraphics{fig/atipicos.pdf}\\[0.5ex]
       \footnotesize Los 5 marcados son L3: 4 por \textbf{relleno bajo} (contorno poco ajustado al cuerpo vertebral) y 1 por \textbf{área alta} respecto de sus vecinas. Van a \textbf{revisión manual}.
     \end{column}
   \end{columns}
+  \pie{cada punto es una vértebra; en rojo, las marcadas. Relleno = área del polígono / área de su caja (1 = rectángulo lleno).}
 \end{frame}
 
-\begin{frame}{B12 · Anatomía coherente: 0 errores de orden}
-  \centering
-  \includegraphics[height=4.3cm]{fig/anatomia.pdf}\\[0.6ex]
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Orden craneocaudal:} el centroide vertical debe crecer de L1 a L5. Detecta \textbf{etiquetas intercambiadas} entre vecinas, algo que ningún método estadístico genérico ve.\\
-      Resultado: \textbf{0 violaciones}.
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Progresión de tamaño:} el alto relativo crece de 0{,}96 (L1) a 1{,}05 (L5), coherente con el aumento del cuerpo vertebral hacia caudal: las anotaciones son \textbf{anatómicamente plausibles}.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B13 · NHANES: los 1.709 «errores» eran imágenes giradas}{Las mismas reglas de dominio, sobre 22.185 cajas}
-  \begin{columns}[T]
+\begin{frame}{B8 · NHANES: los 1.709 «errores» eran imágenes giradas}{Las mismas reglas de dominio, sobre 22.185 cajas}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.52\textwidth}
       \footnotesize
       \begin{itemize}\setlength{\itemsep}{0.6ex}
@@ -791,7 +672,7 @@
       \end{itemize}
     \end{column}
     \begin{column}{0.45\textwidth}
-      \centering\includegraphics[height=3.9cm]{fig/tab_orientacion.pdf}\\[0.2ex]
+      \centering\includegraphics{fig/tab_orientacion_anexo.pdf}\\[0.2ex]
       \begin{block}{Para el detector}
         \footnotesize Un 11\,\% de NHANES está girada o invertida: hay que \textbf{normalizar la orientación} antes de entrenar.
       \end{block}
@@ -799,8 +680,8 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{B14 · 41 de 50 radiografías son grises guardadas como RGB}{Formato de píxel y nuevas columnas}
-  \begin{columns}[T]
+\begin{frame}{B9 · 41 de 50 radiografías son grises guardadas como RGB}{Formato de píxel y nuevas columnas}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{\color{itba}Metadatos de la imagen} (\texttt{cv2.imread(…, IMREAD\_UNCHANGED)})\\[0.6ex]
       \small
@@ -827,38 +708,37 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{B15 · P5 · Los momentos separan escoliosis (36°) y normales (7°)}{¿Los momentos de imagen detectan la patología?}
-  \centering\includegraphics[height=4.0cm]{fig/p5.pdf}\\[0.4ex]
-  \begin{columns}[T]
+\begin{frame}[t]{B10 · P5 · Los momentos separan escoliosis (36°) y normales (7°)}{¿Los momentos de imagen detectan la patología?}
+  \includegraphics{fig/p5.pdf}\\[0.4ex]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.5\textwidth}
-      \small
-      \textbf{Vista:} escoliosis, normales y «S» son \textbf{de frente} (mide la curva); las listesis, \textbf{de perfil} (mide la lordosis).\\[0.4ex]
-      \textbf{Escoliosis vs. normales:} Cobb mediano \textbf{36° vs. 7°}; Mann-Whitney $p < 0{,}001$.
+      \footnotesize
+      \textbf{Vista:} escoliosis, normales y «S», \textbf{de frente}; listesis, \textbf{de perfil}. Escoliosis vs. normales: \textbf{36° vs. 7°} (Mann-Whitney, $p < 0{,}001$).
     \end{column}
     \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Listesis:} L4–L5 es el nivel más desplazado, pero \textbf{no significativo} frente al resto (Wilcoxon, $n = 8$, $p = 0{,}15$): tendencia.\\[0.4ex]
-      {\color{itba}\textbf{Para el CDSS:} los contornos ya miden alineación.}
+      \footnotesize
+      \textbf{Listesis:} L4–L5, el más desplazado; \textbf{tendencia} no significativa (Wilcoxon, $n = 8$, $p = 0{,}15$). {\color{itba}Los contornos ya miden alineación.}
     \end{column}
   \end{columns}
+  \pie{izquierda, cada punto es una radiografía (Cobb aproximado). Derecha, cada línea es un diagnóstico: mediana del desplazamiento lateral entre vértebras vecinas, por segmento.}
 \end{frame}
 
-\begin{frame}{B16 · Exploratorio (2): cuatro descriptores miden lo mismo}{Correlación de Spearman y distancia entre vectores de medias, como en el TP3}
-  \centering\includegraphics[height=4.75cm]{fig/eda_perfiles.pdf}\\[0.1ex]
-  \begin{columns}[T]
+\begin{frame}[t]{B11 · Exploratorio (2): cuatro descriptores miden lo mismo}{Correlación de Spearman y distancia entre vectores de medias, como en el TP3}
+  \includegraphics{fig/eda_perfiles.pdf}\\[0.2ex]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \footnotesize
       Excentricidad, circularidad, Hu1 y Hu2 tienen $|\rho| = 1$: miden lo mismo, \textbf{alcanza con una}.
     \end{column}
     \begin{column}{0.48\textwidth}
       \footnotesize
-      La \textbf{listesis} es el perfil más lejano a la columna normal (3,84): vértebras más redondeadas, por la \textbf{vista de perfil}. El código «S» queda cerca de la escoliosis (1,73).
+      La \textbf{listesis} es el perfil más lejano a la columna normal (3,84): vértebras más redondeadas, por la \textbf{vista de perfil}.
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{B17 · Por qué está en tercera forma normal}
-  \begin{columns}[T]
+\begin{frame}{B12 · Por qué está en tercera forma normal}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
       \begin{block}{1FN — atomicidad}
         \footnotesize El polígono es una lista de largo variable (\textbf{grupo repetitivo}). Guardarlo como texto violaría la atomicidad: cada vértice es una fila de \texttt{vertice}.
@@ -883,13 +763,13 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{B18 · Resultados: cinco preguntas, cinco respuestas}
+\begin{frame}{B13 · Resultados: cinco preguntas, cinco respuestas}
   \begin{center}
     \dato{4.438}{completas L1–L5 (33 + 4.405)}\dato{1{,}03}{razón máx/mín entre clases}\dato{477}{radiografías giradas o invertidas}\dato{36°}{Cobb en escoliosis (7° normales)}
   \end{center}
   \vspace{0.3ex}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}\setlength{\itemsep}{0.3ex}
         \item \textbf{P1:} Lumbar Spine sola no alcanza; con NHANES, sí.
@@ -899,15 +779,15 @@
         \item \textbf{P5:} Cobb aproximado 36° en escoliosis vs. 7° en normales ($p < 0{,}001$).
       \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering\includegraphics[width=0.95\linewidth]{fig/representatividad.pdf}
+    \begin{column}{7.0cm}
+      \includegraphics{fig/representatividad.pdf}
     \end{column}
   \end{columns}
 \end{frame}
 
 
-\begin{frame}{B19 · Prompts guiados: contexto, grano y pedido}{En lugar de pedidos vagos que obligan a la IA a adivinar el modelo}
-  \begin{columns}[T]
+\begin{frame}{B14 · Prompts guiados: contexto, grano y pedido}{En lugar de pedidos vagos que obligan a la IA a adivinar el modelo}
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.54\textwidth}
       \footnotesize
       \textbf{\color{itba}Estructura}
@@ -931,7 +811,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{A1 · Parsing y área del polígono}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.55\textwidth}
 \begin{lstlisting}[language=Python]
 x = vals[0::2] * ancho_px   # desnormalizar
@@ -958,7 +838,7 @@ area = 0.5 * abs(np.dot(x, np.roll(y, -1))
 \end{frame}
 
 \begin{frame}[fragile]{A2 · Tukey y Mahalanobis robusta}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.52\textwidth}
 \begin{lstlisting}[language=Python]
 q1, q3 = g[var].quantile([0.25, 0.75])
@@ -985,7 +865,7 @@ atipico = d2 > chi2.ppf(0.999, 3)  # 16.27
 \end{frame}
 
 \begin{frame}[fragile]{A3 · Orden craneocaudal y regla de duplicados}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.53\textwidth}
 \begin{lstlisting}[language=Python]
 # duplicados: el mas cercano a la posicion esperada
@@ -1015,7 +895,7 @@ roto = (prev.notna() & (anot.cy_rel <= prev)) | \
 \end{frame}
 
 \begin{frame}[fragile]{A4 · Carga del almacén desde la base transaccional}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.56\textwidth}
 \begin{lstlisting}[language=SQL]
 ATTACH DATABASE 'spine_oltp.db' AS oltp;
@@ -1049,7 +929,7 @@ GROUP BY i.imagen_id;
 \end{frame}
 
 \begin{frame}[fragile]{A5 · Momentos y Cobb aproximado}
-  \begin{columns}[T]
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.55\textwidth}
 \begin{lstlisting}[language=Python]
 cnt = np.column_stack([x, y]).astype(np.float32)

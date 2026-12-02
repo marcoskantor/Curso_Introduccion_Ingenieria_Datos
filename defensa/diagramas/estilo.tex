@@ -1,4 +1,6 @@
 % Estilo compartido por los diagramas ER y del almacén (colores ITBA, iguales a defensa.tex).
+% Se dibujan al tamaño en que se proyectan (unos 15 cm de ancho) y la presentación los incluye casi sin
+% escalar: el texto queda en 6,5-7 pt, igual que la letra chica de las diapositivas.
 \definecolor{itba}{HTML}{02568A}
 \definecolor{itbaclaro}{HTML}{7FA9C8}
 \definecolor{itbafondo}{HTML}{EAF1F7}
@@ -6,18 +8,19 @@
 \definecolor{gris}{HTML}{8A949E}
 \definecolor{alerta}{HTML}{C0392B}
 \hyphenpenalty=10000 \exhyphenpenalty=10000   % sin división silábica dentro de las tablas
+\newcommand{\chica}{\fontsize{6}{7}\selectfont}
 \tikzset{
-  ent/.style={rectangle split, rectangle split parts=2, draw=itba, line width=0.8pt, rounded corners=2pt,
-              rectangle split part fill={itba,white}, font=\scriptsize, align=left, inner sep=3pt,
-              text width=#1, text=tinta},
-  ent/.default=3.4cm,
+  ent/.style={rectangle split, rectangle split parts=2, draw=itba, line width=0.7pt, rounded corners=2pt,
+              rectangle split part fill={itba,white}, font=\scriptsize, align=left, inner sep=2.5pt,
+              text width=#1, text=tinta, anchor=north west},
+  ent/.default=2.4cm,
   hecho/.style={ent=#1, rectangle split part fill={alerta,white}, draw=alerta},
   dimen/.style={ent=#1},
-  linea/.style={draw=itba, line width=0.8pt},
-  fina/.style={draw=itbaclaro, line width=0.7pt},
-  card/.style={font=\footnotesize\bfseries, text=itba, inner sep=1.5pt},
-  verbo/.style={font=\scriptsize\itshape, text=tinta, inner sep=1pt},
-  nm/.style={draw=alerta, line width=0.8pt, dashed},
+  linea/.style={draw=itba, line width=0.7pt},
+  fina/.style={draw=itbaclaro, line width=0.5pt},
+  card/.style={font=\footnotesize\bfseries, text=itba, inner sep=1pt},
+  verbo/.style={font=\scriptsize\itshape, text=tinta, inner sep=1pt, align=center},
+  nm/.style={draw=alerta, line width=0.7pt, dashed},
   nmtexto/.style={font=\scriptsize\bfseries, text=alerta},
 }
 \newcommand{\pk}[1]{\textbf{PK}~#1}
@@ -25,13 +28,12 @@
 \newcommand{\pkfk}[1]{\textbf{PK·FK}~#1}
 \newcommand{\nulo}[1]{\textcolor{gris}{\textit{#1}}}
 \newcommand{\fkn}[1]{\textbf{FK}~\nulo{#1}}
-\newcommand{\llave}[1]{{\upshape\tiny\color{gris}#1}}
-% \entidad[ancho]{nombre}{(x,y)}{atributos}
-\newcommand{\entidad}[4][3.4cm]{\node[ent=#1] (#2) at #3 {\textcolor{white}{\textbf{\small #2}}\nodepart{two}#4};}
-\newcommand{\dimension}[4][3.2cm]{\node[dimen=#1] (#2) at #3 {\textcolor{white}{\textbf{\small #2}}\nodepart{two}#4};}
-\newcommand{\hechos}[4][3.6cm]{\node[hecho=#1] (#2) at #3 {\textcolor{white}{\textbf{\small #2}}\nodepart{two}#4};}
-% \relacion{inicio}{fin}{verbo}{columna FK}: línea 1 (lado del padre, inicio) —— N (lado del hijo, fin)
+\newcommand{\llave}[1]{{\upshape\chica\color{gris}\shortstack{#1}}}
+% \entidad[ancho]{nombre}{(x,y) de la esquina superior izquierda}{atributos}
+\newcommand{\entidad}[4][2.4cm]{\node[ent=#1] (#2) at #3 {\textcolor{white}{\textbf{\small #2}}\nodepart{two}#4};}
+% \relacion{inicio}{fin}{verbo}{columna FK}: línea 1 (lado del padre, inicio) —— N (lado del hijo, fin);
+% la cardinalidad va arriba en los extremos, el verbo arriba en el medio y la llave debajo.
 \newcommand{\relacion}[4]{%
   \draw[linea] (#1) -- (#2)
-    node[pos=0.07, above, card] {1} node[pos=0.93, above, card] {N}
-    node[midway, above=1pt, verbo] {#3} node[midway, below=1pt, verbo, align=center] {\llave{#4}};}
+    node[pos=0, above right=0pt and 1pt, card] {1} node[pos=1, above left=0pt and 1pt, card] {N}
+    node[midway, above=2pt, verbo] {#3} node[midway, below=1pt, verbo] {\llave{#4}};}

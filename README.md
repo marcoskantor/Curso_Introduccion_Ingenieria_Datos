@@ -51,7 +51,7 @@ Todos los notebooks se ejecutan en Google Colab con *Entorno de ejecución → E
 | Diagramas | [`docs/img/er_oltp.png`](./docs/img/er_oltp.png) (entidad-relación) y [`docs/img/dw.png`](./docs/img/dw.png) (almacén), generados desde TikZ con [`defensa/diagramas/exportar.py`](./defensa/diagramas/exportar.py) |
 | Versión extendida (anexo) | [`notebooks/Proyecto_final_extendido.ipynb`](./notebooks/Proyecto_final_extendido.ipynb): mismo pipeline con el código en línea, análisis exploratorio completo y todas las figuras; genera las mismas bases |
 | Tablero interactivo (Streamlit) | [`app.py`](./app.py) — se muestra al final del notebook vía proxy nativo de Colab, con un enlace para abrirlo en una pestaña nueva |
-| Presentación de la defensa (PDF, **19 diapositivas para 20 minutos** + 25 de anexo para el coloquio) | [`Proyecto_final_defensa.pdf`](./Proyecto_final_defensa.pdf) — fuente LaTeX en [`defensa/`](./defensa/) (compilar con XeLaTeX); las figuras se regeneran desde el almacén con `python defensa/figuras.py proyecto_final` |
+| Presentación de la defensa (PDF, **21 diapositivas para 20 minutos** + 20 de anexo para el coloquio; cada gráfico lleva al pie una línea «Cómo leerlo») | [`Proyecto_final_defensa.pdf`](./Proyecto_final_defensa.pdf) — fuente LaTeX en [`defensa/`](./defensa/) (compilar con XeLaTeX); las figuras se regeneran desde el almacén con `python defensa/figuras.py proyecto_final` |
 | Datos crudos | [`data/raw/lumbar-spine-vpxwf-v1-yolov8.zip`](./data/raw/lumbar-spine-vpxwf-v1-yolov8.zip) · [`data/raw/nhanes-l1-l5-v1-coco-anotaciones.zip`](./data/raw/nhanes-l1-l5-v1-coco-anotaciones.zip) |
 
 ## Datos
@@ -243,7 +243,7 @@ Cuaderno: [`TP4.ipynb`](./TP4.ipynb)
 
 Se usó a través de Claude Code (Anthropic); no se usó ninguna otra herramienta de IA. Cada trabajo práctico incluye su propia declaración y su guía de instrucciones (*human-in-the-loop*) dentro del notebook.
 
-Los pedidos a la IA se formularon como **prompts guiados**: contexto (qué es cada entidad y cómo se relacionan), grano de cada tabla de hechos y pedido concreto (por ejemplo, «Creá las consultas para este diseño de almacén de datos»), en lugar de pedidos vagos. Los ejemplos están en la sección «Instrucciones de la IA» del proyecto final y en el anexo B19 de la defensa.
+Los pedidos a la IA se formularon como **prompts guiados**: contexto (qué es cada entidad y cómo se relacionan), grano de cada tabla de hechos y pedido concreto (por ejemplo, «Creá las consultas para este diseño de almacén de datos»), en lugar de pedidos vagos. Los ejemplos están en la sección «Instrucciones de la IA» del proyecto final y en el anexo B14 de la defensa.
 
 Las decisiones metodológicas fueron definidas y validadas por el autor.
 
